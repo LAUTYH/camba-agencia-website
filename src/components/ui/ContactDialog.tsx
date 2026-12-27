@@ -11,6 +11,7 @@ import {
 } from "react";
 import { CAMBA_CONTACT } from "@/data/camba";
 import { CambaMark } from "@/components/brand/CambaLogo";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface ContactModalContextValue {
   openContact: () => void;
@@ -91,6 +92,7 @@ function CheckIcon() {
 }
 
 export function ContactModalProvider({ children }: { children: ReactNode }) {
+  const { copy } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [copiedField, setCopiedField] = useState<"phone" | "email" | null>(
@@ -137,7 +139,7 @@ export function ContactModalProvider({ children }: { children: ReactNode }) {
           document.body.removeChild(area);
         }
         setCopiedField(field);
-        setAnnouncement(`${label} copiado al portapapeles.`);
+        setAnnouncement(`${label} ${copy.contact.copiedSuffix}`);
         if (timerRef.current) {
           clearTimeout(timerRef.current);
         }
@@ -146,10 +148,10 @@ export function ContactModalProvider({ children }: { children: ReactNode }) {
           setAnnouncement("");
         }, 2500);
       } catch {
-        setAnnouncement(`No se pudo copiar. Dato manual: ${value}`);
+        setAnnouncement(`${copy.contact.copyErrorPrefix} ${value}`);
       }
     },
-    [],
+    [copy.contact.copiedSuffix, copy.contact.copyErrorPrefix],
   );
 
   return (
@@ -173,28 +175,27 @@ export function ContactModalProvider({ children }: { children: ReactNode }) {
               <div className="mb-3 inline-flex items-center gap-2 text-[#ea2e5a]">
                 <CambaMark decorative className="h-5 w-5" />
                 <span className="text-xs font-bold tracking-[0.08em] text-[#fdd740] uppercase">
-                  Contacto directo
+                  {copy.contact.eyebrow}
                 </span>
               </div>
               <h2
                 id="contact-dialog-title"
                 className="text-2xl font-extrabold tracking-[-0.02em] text-white sm:text-3xl"
               >
-                Hablemos de tu marca.
+                {copy.contact.title}
               </h2>
               <p
                 id="contact-dialog-desc"
                 className="mt-2 text-sm leading-relaxed text-white/85"
               >
-                Canales directos publicados en la presentación institucional de
-                Camba.
+                {copy.contact.description}
               </p>
             </div>
 
             <button
               type="button"
               onClick={closeContact}
-              aria-label="Cerrar ventana de contacto"
+              aria-label={copy.contact.closeAriaLabel}
               className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center border border-white/30 bg-black text-white transition-colors hover:border-[#fdd740] hover:bg-[#fdd740] hover:text-black"
             >
               <CloseIcon />
@@ -205,7 +206,7 @@ export function ContactModalProvider({ children }: { children: ReactNode }) {
             <div className="flex flex-wrap items-center justify-between gap-3 border border-white/20 bg-white/[0.04] p-4">
               <div className="min-w-0">
                 <dt className="text-xs font-bold tracking-[0.06em] text-[#82ebe7] uppercase">
-                  Teléfono
+                  {copy.contact.phoneLabel}
                 </dt>
                 <dd className="mt-1">
                   <a
@@ -219,19 +220,23 @@ export function ContactModalProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() =>
-                  handleCopy(CAMBA_CONTACT.phoneDisplay, "phone", "Teléfono")
+                  handleCopy(
+                    CAMBA_CONTACT.phoneDisplay,
+                    "phone",
+                    copy.contact.phoneLabel,
+                  )
                 }
                 className="inline-flex min-h-11 cursor-pointer items-center gap-2 border border-white/35 bg-black px-3.5 py-2 text-xs font-bold tracking-[0.04em] text-white uppercase transition-colors hover:border-[#82ebe7] hover:bg-[#82ebe7] hover:text-black"
               >
                 {copiedField === "phone" ? (
                   <>
                     <CheckIcon />
-                    <span>Copiado</span>
+                    <span>{copy.contact.copiedLabel}</span>
                   </>
                 ) : (
                   <>
                     <CopyIcon />
-                    <span>Copiar</span>
+                    <span>{copy.contact.copyLabel}</span>
                   </>
                 )}
               </button>
@@ -240,7 +245,7 @@ export function ContactModalProvider({ children }: { children: ReactNode }) {
             <div className="flex flex-wrap items-center justify-between gap-3 border border-white/20 bg-white/[0.04] p-4">
               <div className="min-w-0">
                 <dt className="text-xs font-bold tracking-[0.06em] text-[#fdd740] uppercase">
-                  Correo electrónico
+                  {copy.contact.emailLabel}
                 </dt>
                 <dd className="mt-1 [overflow-wrap:anywhere]">
                   <a
@@ -257,7 +262,7 @@ export function ContactModalProvider({ children }: { children: ReactNode }) {
                   handleCopy(
                     CAMBA_CONTACT.email,
                     "email",
-                    "Correo electrónico",
+                    copy.contact.emailLabel,
                   )
                 }
                 className="inline-flex min-h-11 cursor-pointer items-center gap-2 border border-white/35 bg-black px-3.5 py-2 text-xs font-bold tracking-[0.04em] text-white uppercase transition-colors hover:border-[#fdd740] hover:bg-[#fdd740] hover:text-black"
@@ -265,12 +270,12 @@ export function ContactModalProvider({ children }: { children: ReactNode }) {
                 {copiedField === "email" ? (
                   <>
                     <CheckIcon />
-                    <span>Copiado</span>
+                    <span>{copy.contact.copiedLabel}</span>
                   </>
                 ) : (
                   <>
                     <CopyIcon />
-                    <span>Copiar</span>
+                    <span>{copy.contact.copyLabel}</span>
                   </>
                 )}
               </button>
@@ -278,7 +283,7 @@ export function ContactModalProvider({ children }: { children: ReactNode }) {
 
             <div className="border border-white/20 bg-white/[0.04] p-4">
               <dt className="text-xs font-bold tracking-[0.06em] text-[#ea2e5a] uppercase">
-                Ubicación
+                {copy.contact.locationLabel}
               </dt>
               <dd className="mt-1 text-base font-medium text-white">
                 {CAMBA_CONTACT.address}
@@ -287,8 +292,7 @@ export function ContactModalProvider({ children }: { children: ReactNode }) {
           </dl>
 
           <p className="mt-5 text-xs leading-relaxed text-white/70">
-            Fuente: presentación institucional SOMOS CAMBA (p. 23). La sección
-            completa de Contacto se incorporará en la siguiente etapa.
+            {copy.contact.sourceNote}
           </p>
 
           <div

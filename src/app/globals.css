@@ -70,20 +70,15 @@ html {
 }
 
 /* --------------------------------------------------------------------------
- * Header y navegación responsiva (un único árbol semántico <nav>)
- * Layout colapsado con popover="auto" por defecto (< 60rem) y fila inline
- * cuando el header tiene .is-wide (>= 60rem).
+ * Header centrado con más aire respecto a los bordes: logo Camba negro a la
+ * izquierda (sobre la luz amarilla), links en negrita blancos, Hablemos con
+ * borde blanco y degradado de colores Camba, y botón icono ES/EN al lado.
  * -------------------------------------------------------------------------- */
 .site-header {
   position: relative;
   z-index: 30;
   inline-size: 100%;
-  background-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.42) 0%,
-    rgba(0, 0, 0, 0.14) 68%,
-    rgba(0, 0, 0, 0) 100%
-  );
+  background: transparent;
 }
 
 .site-header-inner {
@@ -92,10 +87,11 @@ html {
   justify-content: space-between;
   gap: 1.5rem;
   inline-size: 100%;
-  max-inline-size: 86rem;
+  max-inline-size: 68rem;
   margin-inline: auto;
-  padding-block: 1.25rem;
-  padding-inline: clamp(1.25rem, 0.75rem + 2.2vw, 3rem);
+  padding-block-start: clamp(1.5rem, 1.15rem + 1.1vw, 2.25rem);
+  padding-block-end: 1.25rem;
+  padding-inline: clamp(1.5rem, 1rem + 2.4vw, 3rem);
 }
 
 .site-header-inner > * {
@@ -106,17 +102,17 @@ html {
   display: inline-flex;
   align-items: center;
   min-block-size: 2.75rem;
-  color: var(--camba-white);
+  color: var(--camba-black);
   text-decoration: none;
 }
 
 .site-nav {
   display: flex;
   align-items: center;
+  gap: 0.625rem;
 }
 
 .menu-button {
-  anchor-name: --menu-button;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -124,8 +120,8 @@ html {
   min-block-size: 2.75rem;
   padding-block: 0.5rem;
   padding-inline: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background-color: rgba(0, 0, 0, 0.85);
+  border: 1px solid var(--camba-black);
+  background-color: var(--camba-black);
   color: var(--camba-white);
   font-size: 0.8125rem;
   font-weight: 700;
@@ -145,26 +141,57 @@ html {
   color: var(--camba-black);
 }
 
+/* Botón icono ES/EN junto a Hablemos (desktop) y Menú (mobile) */
+.site-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  padding-inline: 0.65rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background-color: rgba(0, 0, 0, 0.22);
+  color: var(--camba-white);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.site-lang-btn:hover {
+  border-color: var(--camba-yellow);
+  background-color: var(--camba-black);
+  color: var(--camba-yellow);
+}
+
+.site-lang-code {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
 /* Popover colapsado (< 60rem) */
 .site-menu {
   position: fixed;
   inset: auto;
-  inset-block-start: 4.75rem;
-  inset-block-start: anchor(--menu-button bottom);
-  inset-inline-end: clamp(1.25rem, 0.75rem + 2.2vw, 3rem);
+  inset-block-start: 5.4rem;
+  inset-inline-end: clamp(1.5rem, 1rem + 2.4vw, 3rem);
   inline-size: min(82dvw, 22rem);
-  max-inline-size: calc(100dvw - 2.5rem);
+  max-inline-size: calc(100dvw - 3rem);
   block-size: fit-content;
-  max-block-size: calc(100dvh - 6rem);
+  max-block-size: calc(100dvh - 6.5rem);
   margin: 0;
-  margin-block-start: 0.625rem;
   padding: 1rem;
   overflow: auto;
   list-style: none;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background-color: rgba(8, 8, 10, 0.96);
   color: var(--camba-white);
-  box-shadow: 8px 8px 0 0 var(--camba-fuchsia);
+  box-shadow: 8px 8px 0 0 var(--camba-yellow);
   backdrop-filter: blur(12px);
 }
 
@@ -186,7 +213,7 @@ html {
 }
 
 .site-menu::backdrop {
-  background-color: rgba(0, 0, 0, 0.56);
+  background-color: rgba(0, 0, 0, 0.45);
 }
 
 .site-nav-link {
@@ -196,17 +223,20 @@ html {
   min-block-size: 2.75rem;
   padding-block: 0.5rem;
   padding-inline: 0.75rem;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--camba-white);
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.2;
+  letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 150ms ease, background-color 150ms ease;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
 }
 
 .site-nav-link:hover {
-  color: var(--camba-white);
+  color: var(--camba-yellow);
   background-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -218,26 +248,47 @@ html {
   min-block-size: 2.75rem;
   margin-block-start: 0.5rem;
   padding-block: 0.65rem;
-  padding-inline: 1.25rem;
-  border: 1px solid var(--camba-white);
-  background-color: var(--camba-white);
-  color: var(--camba-black);
+  padding-inline: 1.35rem;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  background-color: var(--camba-fuchsia);
+  background-image:
+    radial-gradient(
+      circle at 4% 10%,
+      #fdd740 0%,
+      rgba(253, 215, 64, 0.68) 11%,
+      rgba(245, 135, 75, 0) 34%
+    ),
+    radial-gradient(
+      circle at 96% 94%,
+      #82ebe7 0%,
+      rgba(130, 235, 231, 0.62) 11%,
+      rgba(129, 35, 226, 0) 36%
+    ),
+    linear-gradient(
+      120deg var(--in-oklab),
+      #d61d52 0%,
+      #b51d86 52%,
+      #6f19d4 100%
+    );
+  color: var(--camba-white);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.1;
   letter-spacing: 0.01em;
+  text-shadow: 0 1px 6px rgba(32, 4, 24, 0.55);
+  box-shadow: 0 6px 20px rgba(32, 4, 48, 0.26);
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 150ms ease,
     border-color 150ms ease,
-    color 150ms ease;
+    box-shadow 150ms ease,
+    filter 150ms ease;
 }
 
 .site-nav-cta:hover {
   border-color: var(--camba-yellow);
-  background-color: var(--camba-yellow);
-  color: var(--camba-black);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 24px rgba(32, 4, 48, 0.36);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -269,6 +320,7 @@ html {
 
   .site-menu {
     position: static;
+    inset: auto;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -296,13 +348,15 @@ html {
     inline-size: auto;
     padding-inline: 0.875rem;
     font-size: 0.875rem;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.82);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--camba-white);
+    text-shadow: 0 1px 10px rgba(68, 6, 36, 0.24);
   }
 
   .site-nav-link:hover {
     background-color: transparent;
-    color: var(--camba-white);
+    color: var(--camba-yellow);
   }
 
   .site-nav-cta {
@@ -321,6 +375,7 @@ html {
 
   .site-header:not(.is-measuring) .site-menu {
     position: static;
+    inset: auto;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -342,12 +397,15 @@ html {
     inline-size: auto;
     padding-inline: 0.875rem;
     font-size: 0.875rem;
-    color: rgba(255, 255, 255, 0.82);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--camba-white);
+    text-shadow: 0 1px 10px rgba(68, 6, 36, 0.24);
   }
 
   .site-header:not(.is-measuring) .site-nav-link:hover {
     background-color: transparent;
-    color: var(--camba-white);
+    color: var(--camba-yellow);
   }
 
   .site-header:not(.is-measuring) .site-nav-cta {
@@ -359,127 +417,73 @@ html {
 }
 
 /* --------------------------------------------------------------------------
- * Fondo oscuro de Inicio con halos difuminados en los 4 bordes
- * Centro profundamente negro para destacar «Somos» + logo + subtítulo.
+ * Fondo mesh a todo color fiel a SOMOS_CAMBA.pdf (pág. 1):
+ * fucsia predominante, luz amarilla arriba a la izquierda (ampliada apenas
+ * para acompañar el logo más centrado), violeta por la derecha y turquesa
+ * abajo a la derecha.
  * -------------------------------------------------------------------------- */
-.camba-hero-dark {
-  background-color: var(--camba-black);
-}
-
-.camba-glow {
-  position: absolute;
-  border-radius: 9999px;
-  pointer-events: none;
-  will-change: auto;
-}
-
-.camba-glow-yellow {
-  inset-block-start: -16%;
-  inset-inline-start: -14%;
-  inline-size: clamp(22rem, 48vw, 46rem);
-  block-size: clamp(22rem, 46vw, 44rem);
-  background: radial-gradient(
-    circle,
-    rgba(253, 215, 64, 0.68) 0%,
-    rgba(245, 135, 75, 0.34) 38%,
-    rgba(253, 215, 64, 0) 72%
-  );
-  filter: blur(95px);
-}
-
-.camba-glow-fuchsia {
-  inset-block-end: -20%;
-  inset-inline-start: -10%;
-  inline-size: clamp(24rem, 52vw, 50rem);
-  block-size: clamp(22rem, 48vw, 46rem);
-  background: radial-gradient(
-    circle,
-    rgba(234, 46, 90, 0.86) 0%,
-    rgba(234, 46, 90, 0.38) 42%,
-    rgba(234, 46, 90, 0) 72%
-  );
-  filter: blur(102px);
-}
-
-.camba-glow-violet {
-  inset-block-start: -18%;
-  inset-inline-end: -12%;
-  inline-size: clamp(24rem, 54vw, 52rem);
-  block-size: clamp(24rem, 52vw, 50rem);
-  background: radial-gradient(
-    circle,
-    rgba(129, 35, 226, 0.88) 0%,
-    rgba(129, 35, 226, 0.4) 42%,
-    rgba(129, 35, 226, 0) 72%
-  );
-  filter: blur(106px);
-}
-
-.camba-glow-turquoise {
-  inset-block-end: -22%;
-  inset-inline-end: -8%;
-  inline-size: clamp(20rem, 46vw, 44rem);
-  block-size: clamp(20rem, 44vw, 42rem);
-  background: radial-gradient(
-    circle,
-    rgba(130, 235, 231, 0.74) 0%,
-    rgba(130, 235, 231, 0.32) 38%,
-    rgba(130, 235, 231, 0) 72%
-  );
-  filter: blur(98px);
-}
-
-.camba-hero-dark-core {
-  background-image: radial-gradient(
-    ellipse 58% 52% at 50% 52%,
-    rgba(0, 0, 0, 0.97) 0%,
-    rgba(0, 0, 0, 0.86) 36%,
-    rgba(0, 0, 0, 0.32) 64%,
-    rgba(0, 0, 0, 0) 92%
-  );
+.camba-hero-mesh {
+  background-color: var(--camba-fuchsia);
+  background-image:
+    radial-gradient(
+      circle at 8% 6%,
+      #ffe159 0%,
+      rgba(253, 215, 64, 0.96) 13%,
+      rgba(245, 135, 75, 0.5) 24%,
+      rgba(234, 46, 90, 0) 37%
+    ),
+    radial-gradient(
+      circle at 96% 96%,
+      #82ebe7 0%,
+      rgba(130, 235, 231, 0.85) 11%,
+      rgba(129, 35, 226, 0.24) 26%,
+      rgba(129, 35, 226, 0) 45%
+    ),
+    radial-gradient(
+      ellipse 56% 95% at 94% 52%,
+      #7c1fe0 0%,
+      rgba(129, 35, 226, 0.95) 38%,
+      rgba(129, 35, 226, 0.44) 64%,
+      rgba(234, 46, 90, 0) 84%
+    ),
+    radial-gradient(
+      ellipse 96% 88% at 34% 54%,
+      #ea2e5a 0%,
+      #d61d52 54%,
+      #b51458 100%
+    );
+  background-repeat: no-repeat;
 }
 
 @media (max-width: 767px) {
-  .camba-glow-yellow {
-    inset-block-start: -8%;
-    inset-inline-start: -24%;
-    inline-size: 20rem;
-    block-size: 20rem;
-    filter: blur(72px);
-  }
-
-  .camba-glow-fuchsia {
-    inset-block-end: -10%;
-    inset-inline-start: -22%;
-    inline-size: 22rem;
-    block-size: 22rem;
-    filter: blur(76px);
-  }
-
-  .camba-glow-violet {
-    inset-block-start: -8%;
-    inset-inline-end: -24%;
-    inline-size: 22rem;
-    block-size: 22rem;
-    filter: blur(78px);
-  }
-
-  .camba-glow-turquoise {
-    inset-block-end: -10%;
-    inset-inline-end: -22%;
-    inline-size: 20rem;
-    block-size: 20rem;
-    filter: blur(74px);
-  }
-
-  .camba-hero-dark-core {
-    background-image: radial-gradient(
-      ellipse 84% 52% at 50% 50%,
-      rgba(0, 0, 0, 0.97) 0%,
-      rgba(0, 0, 0, 0.84) 38%,
-      rgba(0, 0, 0, 0.24) 68%,
-      rgba(0, 0, 0, 0) 92%
-    );
+  .camba-hero-mesh {
+    background-image:
+      radial-gradient(
+        circle at 0% 0%,
+        #ffe159 0%,
+        rgba(253, 215, 64, 0.95) 13%,
+        rgba(245, 135, 75, 0.46) 24%,
+        rgba(234, 46, 90, 0) 37%
+      ),
+      radial-gradient(
+        circle at 96% 98%,
+        #82ebe7 0%,
+        rgba(130, 235, 231, 0.82) 12%,
+        rgba(129, 35, 226, 0.22) 28%,
+        rgba(129, 35, 226, 0) 46%
+      ),
+      radial-gradient(
+        ellipse 74% 66% at 100% 56%,
+        #7c1fe0 0%,
+        rgba(129, 35, 226, 0.9) 38%,
+        rgba(234, 46, 90, 0) 78%
+      ),
+      radial-gradient(
+        ellipse 118% 90% at 36% 48%,
+        #ea2e5a 0%,
+        #cd1b50 56%,
+        #a31257 100%
+      );
   }
 }
 
@@ -504,13 +508,21 @@ html {
     color: CanvasText;
   }
 
-  .camba-hero-dark {
+  .camba-hero-mesh {
     background: Canvas;
   }
 
-  .camba-glow,
-  .camba-hero-dark-core {
-    display: none;
+  .site-brand {
+    color: CanvasText;
+  }
+
+  .site-nav-cta,
+  .site-lang-btn {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+    text-shadow: none;
   }
 
   .site-menu {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { INICIO_CONTENT, NAV_LINKS } from "@/data/camba";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { CambaLogo } from "@/components/brand/CambaLogo";
 import { useContactModal } from "@/components/ui/ContactDialog";
 
@@ -23,7 +23,34 @@ function MenuIcon() {
   );
 }
 
+function GlobeIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className="h-[1.125rem] w-[1.125rem] shrink-0"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
+      <path
+        d="M3.5 9.5H20.5M3.5 14.5H20.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <ellipse
+        cx="12"
+        cy="12"
+        rx="4.2"
+        ry="9"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+    </svg>
+  );
+}
+
 export function SiteHeader() {
+  const { copy, toggleLocale } = useLanguage();
   const { openContact } = useContactModal();
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
@@ -118,19 +145,19 @@ export function SiteHeader() {
         href="#inicio-heading"
         className="visually-hidden fixed left-4 top-4 z-50 border-2 border-black bg-[#fdd740] px-4 py-2.5 text-sm font-extrabold text-black shadow-[4px_4px_0_0_#000000]"
       >
-        Saltar al contenido principal
+        {copy.skipToMain}
       </a>
 
       <div className="site-header-inner">
         <a
           href="#inicio"
-          aria-label="Camba — Inicio"
+          aria-label={copy.brandAriaLabel}
           className="site-brand"
         >
           <CambaLogo decorative className="block h-5 w-auto sm:h-[1.375rem]" />
         </a>
 
-        <nav className="site-nav" aria-label="Principal">
+        <nav className="site-nav" aria-label={copy.navAriaLabel}>
           <button
             ref={buttonRef}
             type="button"
@@ -142,7 +169,7 @@ export function SiteHeader() {
             onClick={handleFallbackToggle}
           >
             <MenuIcon />
-            <span>Menú</span>
+            <span>{copy.menuLabel}</span>
           </button>
 
           <ul
@@ -151,7 +178,7 @@ export function SiteHeader() {
             className={`site-menu${menuOpen && !isWide ? " is-open" : ""}`}
             {...({ popover: "auto" } as Record<string, string>)}
           >
-            {NAV_LINKS.map((item) => (
+            {copy.navLinks.map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}
@@ -172,10 +199,21 @@ export function SiteHeader() {
                   openContact();
                 }}
               >
-                {INICIO_CONTENT.ctaLabel}
+                {copy.ctaLabel}
               </button>
             </li>
           </ul>
+
+          <button
+            type="button"
+            className="site-lang-btn"
+            onClick={toggleLocale}
+            aria-label={copy.langSwitchAriaLabel}
+            title={copy.langSwitchTitle}
+          >
+            <GlobeIcon />
+            <span className="site-lang-code">{copy.langCode}</span>
+          </button>
         </nav>
       </div>
     </header>
