@@ -1,0 +1,311 @@
+@import "tailwindcss";
+
+:root {
+  --camba-fuchsia: #ea2e5a;
+  --camba-yellow: #fdd740;
+  --camba-violet: #8123e2;
+  --camba-violet-bright: #a674ff;
+  --camba-coral: #f5874b;
+  --camba-turquoise: #82ebe7;
+  --camba-black: #000000;
+  --camba-charcoal: #263238;
+  --camba-white: #ffffff;
+
+  /* Interpolación perceptual progresiva para navegadores modernos */
+  --in-oklab: ;
+  --in-oklch: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-montserrat), system-ui, -apple-system, sans-serif;
+
+  --color-camba-fuchsia: var(--camba-fuchsia);
+  --color-camba-yellow: var(--camba-yellow);
+  --color-camba-violet: var(--camba-violet);
+  --color-camba-turquoise: var(--camba-turquoise);
+  --color-camba-black: var(--camba-black);
+  --color-camba-charcoal: var(--camba-charcoal);
+  --color-camba-white: var(--camba-white);
+
+  --color-surface-canvas: var(--camba-black);
+  --color-surface-paper: var(--camba-white);
+  --color-text-on-dark: var(--camba-white);
+  --color-text-on-light: var(--camba-black);
+}
+
+/* Foco de teclado de alto contraste (WCAG 2.4.7 / 1.4.11) */
+:where(a:any-link, button, summary, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--camba-yellow);
+  outline-offset: 4px;
+}
+
+/* Utilidad accesible para skip-link y regiones solo para lectores de pantalla */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Fondo mesh de Inicio (SOMOS_CAMBA.pdf p. 1):
+ * Fucsia predominante, luz amarilla arriba a la izquierda,
+ * violeta extendido por el lateral derecho y halo turquesa abajo a la derecha.
+ */
+.camba-hero-mesh {
+  background-color: var(--camba-fuchsia);
+  background-image:
+    /* Luz amarilla difusa arriba a la izquierda (nítida y luminosa) */
+    radial-gradient(
+      circle at 2% 2%,
+      #ffe159 0%,
+      rgba(253, 215, 64, 0.96) 9%,
+      rgba(245, 135, 75, 0.48) 21%,
+      rgba(234, 46, 90, 0) 36%
+    ),
+    /* Halo turquesa abajo a la derecha */
+    radial-gradient(
+      circle at 96% 96%,
+      #82ebe7 0%,
+      rgba(130, 235, 231, 0.78) 10%,
+      rgba(129, 35, 226, 0.24) 24%,
+      rgba(129, 35, 226, 0) 44%
+    ),
+    /* Violeta extendido por el lateral derecho */
+    radial-gradient(
+      ellipse 56% 95% at 96% 48%,
+      #7c1fe0 0%,
+      rgba(129, 35, 226, 0.94) 38%,
+      rgba(129, 35, 226, 0.4) 64%,
+      rgba(234, 46, 90, 0) 84%
+    ),
+    /* Base fucsia predominante */
+    radial-gradient(
+      ellipse 94% 86% at 34% 58%,
+      #ea2e5a 0%,
+      #d61d52 54%,
+      #b51458 100%
+    );
+  background-repeat: no-repeat;
+}
+
+/* Recomposición mobile (< 768px): luz amarilla nítida en la esquina superior izquierda
+ * y núcleo fucsia limpio detrás de la firma, descriptor y bajada.
+ */
+@media (max-width: 767px) {
+  .camba-hero-mesh {
+    background-image:
+      radial-gradient(
+        circle at 0% 0%,
+        #ffe159 0%,
+        rgba(253, 215, 64, 0.92) 9%,
+        rgba(245, 135, 75, 0.42) 19%,
+        rgba(234, 46, 90, 0) 31%
+      ),
+      radial-gradient(
+        circle at 96% 98%,
+        #82ebe7 0%,
+        rgba(130, 235, 231, 0.78) 12%,
+        rgba(129, 35, 226, 0.22) 28%,
+        rgba(129, 35, 226, 0) 48%
+      ),
+      radial-gradient(
+        ellipse 72% 62% at 100% 58%,
+        #7c1fe0 0%,
+        rgba(129, 35, 226, 0.88) 36%,
+        rgba(234, 46, 90, 0) 78%
+      ),
+      radial-gradient(
+        ellipse 118% 90% at 36% 48%,
+        #ea2e5a 0%,
+        #cd1b50 56%,
+        #a31257 100%
+      );
+  }
+}
+
+/* Velo magenta profundo sin bordes visibles que asegura contraste >= 4.5:1 (AA)
+ * en la zona de lectura sin oscurecer la luz amarilla superior izquierda.
+ */
+.camba-hero-scrim {
+  background-image: radial-gradient(
+    ellipse 58% 50% at 28% 60%,
+    rgba(104, 6, 46, 0.56) 0%,
+    rgba(104, 6, 46, 0.3) 52%,
+    rgba(104, 6, 46, 0) 84%
+  );
+}
+
+@media (max-width: 767px) {
+  .camba-hero-scrim {
+    background-image: radial-gradient(
+      ellipse 106% 52% at 46% 54%,
+      rgba(98, 6, 44, 0.58) 0%,
+      rgba(98, 6, 44, 0.32) 56%,
+      rgba(98, 6, 44, 0) 86%
+    );
+  }
+}
+
+/* Degradado multicolor para la palabra «Somos» sobre banda negra (p. 1) */
+.camba-somos-text {
+  background-image: linear-gradient(
+    90deg var(--in-oklab),
+    #ea2e5a 0%,
+    #f5874b 22%,
+    #fdd740 44%,
+    #82ebe7 68%,
+    #a674ff 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (forced-colors: active) {
+  .camba-somos-text {
+    background: none;
+    color: CanvasText;
+  }
+
+  .camba-hero-mesh {
+    background: Canvas;
+  }
+
+  .camba-hero-scrim {
+    display: none;
+  }
+}
+
+/* Botón principal pop-editorial de alto contraste */
+.camba-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-block-size: 3.125rem;
+  padding: 0.85rem 1.75rem;
+  border: 2px solid var(--camba-black);
+  background-color: var(--camba-black);
+  color: var(--camba-white);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  box-shadow: 6px 6px 0 0 var(--camba-yellow);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.camba-cta-btn:focus-visible {
+  outline: 3px solid var(--camba-white);
+  outline-offset: 6px;
+}
+
+.camba-cta-btn:hover {
+  background-color: var(--camba-yellow);
+  color: var(--camba-black);
+  box-shadow: 8px 8px 0 0 var(--camba-black);
+}
+
+.camba-cta-btn:active {
+  box-shadow: 2px 2px 0 0 var(--camba-black);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .camba-cta-btn:hover {
+    transform: translate(-2px, -2px);
+  }
+
+  .camba-cta-btn:active {
+    transform: translate(3px, 3px);
+  }
+
+  @keyframes camba-rise-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes camba-float-a {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(-12deg);
+    }
+    50% {
+      transform: translate3d(0, -8px, 0) rotate(-9deg);
+    }
+  }
+
+  @keyframes camba-float-b {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(6deg);
+    }
+    50% {
+      transform: translate3d(0, 7px, 0) rotate(9deg);
+    }
+  }
+
+  .hero-enter-1 {
+    animation: camba-rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-enter-2 {
+    animation: camba-rise-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  }
+
+  .hero-enter-3 {
+    animation: camba-rise-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+  }
+
+  .hero-enter-graphic {
+    animation: camba-rise-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  }
+
+  .hero-float-slow {
+    animation: camba-float-a 6.5s ease-in-out infinite;
+  }
+
+  .hero-float-reverse {
+    animation: camba-float-b 7.2s ease-in-out infinite;
+  }
+}
+
+/* Diálogo nativo de contacto */
+.camba-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.76);
+  backdrop-filter: blur(4px);
+}
+
+@media (forced-colors: active) {
+  .camba-cta-btn {
+    border: 2px solid ButtonText;
+    box-shadow: none;
+  }
+
+  .camba-dialog {
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+}
