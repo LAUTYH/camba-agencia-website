@@ -1,14 +1,119 @@
 "use client";
 
-import { CAMBA_CONTACT } from "@/data/camba";
-import { CambaMark } from "@/components/brand/CambaLogo";
+import { useEffect, useRef, useState } from "react";
+import { INICIO_CONTENT, NAV_LINKS } from "@/data/camba";
+import { CambaLogo } from "@/components/brand/CambaLogo";
 import { useContactModal } from "@/components/ui/ContactDialog";
+
+function MenuIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className="h-4 w-4 shrink-0"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 6H21M3 12H21M3 18H21"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
 
 export function SiteHeader() {
   const { openContact } = useContactModal();
+  const headerRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [isWide, setIsWide] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const menu = menuRef.current;
+    if (!header || !menu) return;
+
+    const mq = window.matchMedia("(min-width: 60rem)");
+    const supportsPopover = Object.hasOwn(HTMLElement.prototype, "popover");
+
+    const syncLayout = (wide: boolean) => {
+      setIsWide(wide);
+      header.classList.toggle("is-wide", wide);
+
+      if (wide) {
+        if (supportsPopover) {
+          try {
+            if (menu.matches(":popover-open")) {
+              menu.hidePopover();
+            }
+          } catch {
+            // Ignorar si no estaba abierto como popover.
+          }
+        }
+        menu.removeAttribute("popover");
+        setMenuOpen(false);
+      } else {
+        menu.setAttribute("popover", "auto");
+      }
+    };
+
+    syncLayout(mq.matches);
+
+    const handleChange = (event: MediaQueryListEvent) => {
+      syncLayout(event.matches);
+    };
+    mq.addEventListener("change", handleChange);
+
+    const handleToggle = (event: Event) => {
+      const toggleEvent = event as ToggleEvent;
+      setMenuOpen(toggleEvent.newState === "open");
+    };
+    menu.addEventListener("toggle", handleToggle);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !supportsPopover) {
+        setMenuOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      mq.removeEventListener("change", handleChange);
+      menu.removeEventListener("toggle", handleToggle);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  const closeMenuIfNarrow = () => {
+    const menu = menuRef.current;
+    if (!menu || isWide) return;
+    if (Object.hasOwn(HTMLElement.prototype, "popover")) {
+      try {
+        if (menu.matches(":popover-open")) {
+          menu.hidePopover();
+        }
+      } catch {
+        // Ignorar si ya estaba cerrado.
+      }
+    }
+    setMenuOpen(false);
+  };
+
+  const handleFallbackToggle = () => {
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      setMenuOpen((prev) => !prev);
+    }
+  };
 
   return (
-    <header className="relative z-20 w-full">
+    <header
+      ref={headerRef}
+      className={`site-header${isWide ? " is-wide" : ""}`}
+    >
       <a
         href="#inicio-heading"
         className="visually-hidden fixed left-4 top-4 z-50 border-2 border-black bg-[#fdd740] px-4 py-2.5 text-sm font-extrabold text-black shadow-[4px_4px_0_0_#000000]"
@@ -16,29 +121,62 @@ export function SiteHeader() {
         Saltar al contenido principal
       </a>
 
-      <div className="mx-auto flex w-full max-w-[84rem] items-center justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-6 lg:px-12">
+      <div className="site-header-inner">
         <a
           href="#inicio"
           aria-label="Camba — Inicio"
-          className="inline-flex min-h-11 items-center gap-2.5 border-2 border-black bg-black px-3.5 py-2 text-white shadow-[4px_4px_0_0_rgba(0,0,0,0.3)] transition-colors hover:bg-[#fdd740] hover:text-black"
+          className="site-brand"
         >
-          <CambaMark decorative className="h-4 w-4 shrink-0" />
-          <span className="text-sm font-black tracking-[-0.02em]">Camba</span>
+          <CambaLogo decorative className="block h-5 w-auto sm:h-[1.375rem]" />
         </a>
 
-        <div className="flex items-center gap-4 sm:gap-5">
-          <span className="hidden text-xs font-semibold tracking-[0.04em] text-white/95 md:inline">
-            {CAMBA_CONTACT.cityShort}
-          </span>
-
+        <nav className="site-nav" aria-label="Principal">
           <button
+            ref={buttonRef}
             type="button"
-            onClick={openContact}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center border-2 border-white/40 bg-black/90 px-4 py-2 text-xs font-extrabold tracking-[0.05em] text-white uppercase transition-colors hover:border-black hover:bg-[#fdd740] hover:text-black"
+            className="menu-button"
+            popoverTarget="site-menu"
+            popoverTargetAction="toggle"
+            aria-controls="site-menu"
+            aria-expanded={menuOpen}
+            onClick={handleFallbackToggle}
           >
-            Contacto
+            <MenuIcon />
+            <span>Menú</span>
           </button>
-        </div>
+
+          <ul
+            ref={menuRef}
+            id="site-menu"
+            className={`site-menu${menuOpen && !isWide ? " is-open" : ""}`}
+            {...({ popover: "auto" } as Record<string, string>)}
+          >
+            {NAV_LINKS.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  className="site-nav-link"
+                  onClick={closeMenuIfNarrow}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <button
+                id="header-cta-hablemos"
+                type="button"
+                className="site-nav-cta"
+                onClick={() => {
+                  closeMenuIfNarrow();
+                  openContact();
+                }}
+              >
+                {INICIO_CONTENT.ctaLabel}
+              </button>
+            </li>
+          </ul>
+        </nav>
       </div>
     </header>
   );

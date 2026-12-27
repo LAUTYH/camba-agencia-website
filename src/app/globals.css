@@ -40,6 +40,16 @@
   --color-text-on-light: var(--camba-black);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* Foco de teclado de alto contraste (WCAG 2.4.7 / 1.4.11) */
 :where(a:any-link, button, summary, [tabindex="0"]):focus-visible {
   outline: 3px solid var(--camba-yellow);
@@ -59,101 +69,416 @@
   white-space: nowrap !important;
 }
 
-/* Fondo mesh de Inicio (SOMOS_CAMBA.pdf p. 1):
- * Fucsia predominante, luz amarilla arriba a la izquierda,
- * violeta extendido por el lateral derecho y halo turquesa abajo a la derecha.
- */
-.camba-hero-mesh {
-  background-color: var(--camba-fuchsia);
-  background-image:
-    /* Luz amarilla difusa arriba a la izquierda (nítida y luminosa) */
-    radial-gradient(
-      circle at 2% 2%,
-      #ffe159 0%,
-      rgba(253, 215, 64, 0.96) 9%,
-      rgba(245, 135, 75, 0.48) 21%,
-      rgba(234, 46, 90, 0) 36%
-    ),
-    /* Halo turquesa abajo a la derecha */
-    radial-gradient(
-      circle at 96% 96%,
-      #82ebe7 0%,
-      rgba(130, 235, 231, 0.78) 10%,
-      rgba(129, 35, 226, 0.24) 24%,
-      rgba(129, 35, 226, 0) 44%
-    ),
-    /* Violeta extendido por el lateral derecho */
-    radial-gradient(
-      ellipse 56% 95% at 96% 48%,
-      #7c1fe0 0%,
-      rgba(129, 35, 226, 0.94) 38%,
-      rgba(129, 35, 226, 0.4) 64%,
-      rgba(234, 46, 90, 0) 84%
-    ),
-    /* Base fucsia predominante */
-    radial-gradient(
-      ellipse 94% 86% at 34% 58%,
-      #ea2e5a 0%,
-      #d61d52 54%,
-      #b51458 100%
-    );
-  background-repeat: no-repeat;
+/* --------------------------------------------------------------------------
+ * Header y navegación responsiva (un único árbol semántico <nav>)
+ * Layout colapsado con popover="auto" por defecto (< 60rem) y fila inline
+ * cuando el header tiene .is-wide (>= 60rem).
+ * -------------------------------------------------------------------------- */
+.site-header {
+  position: relative;
+  z-index: 30;
+  inline-size: 100%;
+  background-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.42) 0%,
+    rgba(0, 0, 0, 0.14) 68%,
+    rgba(0, 0, 0, 0) 100%
+  );
 }
 
-/* Recomposición mobile (< 768px): luz amarilla nítida en la esquina superior izquierda
- * y núcleo fucsia limpio detrás de la firma, descriptor y bajada.
- */
-@media (max-width: 767px) {
-  .camba-hero-mesh {
-    background-image:
-      radial-gradient(
-        circle at 0% 0%,
-        #ffe159 0%,
-        rgba(253, 215, 64, 0.92) 9%,
-        rgba(245, 135, 75, 0.42) 19%,
-        rgba(234, 46, 90, 0) 31%
-      ),
-      radial-gradient(
-        circle at 96% 98%,
-        #82ebe7 0%,
-        rgba(130, 235, 231, 0.78) 12%,
-        rgba(129, 35, 226, 0.22) 28%,
-        rgba(129, 35, 226, 0) 48%
-      ),
-      radial-gradient(
-        ellipse 72% 62% at 100% 58%,
-        #7c1fe0 0%,
-        rgba(129, 35, 226, 0.88) 36%,
-        rgba(234, 46, 90, 0) 78%
-      ),
-      radial-gradient(
-        ellipse 118% 90% at 36% 48%,
-        #ea2e5a 0%,
-        #cd1b50 56%,
-        #a31257 100%
-      );
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  inline-size: 100%;
+  max-inline-size: 86rem;
+  margin-inline: auto;
+  padding-block: 1.25rem;
+  padding-inline: clamp(1.25rem, 0.75rem + 2.2vw, 3rem);
+}
+
+.site-header-inner > * {
+  flex-shrink: 0;
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--camba-white);
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+}
+
+.menu-button {
+  anchor-name: --menu-button;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background-color: rgba(0, 0, 0, 0.85);
+  color: var(--camba-white);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.menu-button:hover {
+  border-color: var(--camba-white);
+  background-color: var(--camba-white);
+  color: var(--camba-black);
+}
+
+/* Popover colapsado (< 60rem) */
+.site-menu {
+  position: fixed;
+  inset: auto;
+  inset-block-start: 4.75rem;
+  inset-block-start: anchor(--menu-button bottom);
+  inset-inline-end: clamp(1.25rem, 0.75rem + 2.2vw, 3rem);
+  inline-size: min(82dvw, 22rem);
+  max-inline-size: calc(100dvw - 2.5rem);
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 6rem);
+  margin: 0;
+  margin-block-start: 0.625rem;
+  padding: 1rem;
+  overflow: auto;
+  list-style: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background-color: rgba(8, 8, 10, 0.96);
+  color: var(--camba-white);
+  box-shadow: 8px 8px 0 0 var(--camba-fuchsia);
+  backdrop-filter: blur(12px);
+}
+
+.site-menu:not(:is(:popover-open, .\:popover-open)):not(.is-open) {
+  display: none;
+}
+
+.site-menu:is(:popover-open, .\:popover-open),
+.site-menu.is-open {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+@supports not selector(:popover-open) {
+  .site-menu:not(.\:popover-open):not(.is-open) {
+    display: none;
   }
 }
 
-/* Velo magenta profundo sin bordes visibles que asegura contraste >= 4.5:1 (AA)
- * en la zona de lectura sin oscurecer la luz amarilla superior izquierda.
- */
-.camba-hero-scrim {
+.site-menu::backdrop {
+  background-color: rgba(0, 0, 0, 0.56);
+}
+
+.site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.site-nav-link:hover {
+  color: var(--camba-white);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.site-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  margin-block-start: 0.5rem;
+  padding-block: 0.65rem;
+  padding-inline: 1.25rem;
+  border: 1px solid var(--camba-white);
+  background-color: var(--camba-white);
+  color: var(--camba-black);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.site-nav-cta:hover {
+  border-color: var(--camba-yellow);
+  background-color: var(--camba-yellow);
+  color: var(--camba-black);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-menu:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 180ms ease-out,
+      translate 180ms ease-out,
+      display,
+      overlay;
+    transition-duration: 180ms;
+    transition-behavior: allow-discrete;
+  }
+
+  @starting-style {
+    .site-menu:is(:popover-open, .\:popover-open) {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+}
+
+/* Layout inline de escritorio (>= 60rem) */
+.site-header.is-wide {
+  .menu-button {
+    display: none;
+  }
+
+  .site-menu {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.25rem;
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .site-menu::backdrop {
+    display: none;
+  }
+
+  .site-nav-link {
+    inline-size: auto;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .site-nav-link:hover {
+    background-color: transparent;
+    color: var(--camba-white);
+  }
+
+  .site-nav-cta {
+    inline-size: auto;
+    margin-block-start: 0;
+    margin-inline-start: 0.75rem;
+    padding-inline: 1.35rem;
+  }
+}
+
+/* Fallback CSS sin JS para pantallas anchas */
+@media (min-width: 60rem) {
+  .site-header:not(.is-measuring) .menu-button {
+    display: none;
+  }
+
+  .site-header:not(.is-measuring) .site-menu {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.25rem;
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .site-header:not(.is-measuring) .site-nav-link {
+    inline-size: auto;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .site-header:not(.is-measuring) .site-nav-link:hover {
+    background-color: transparent;
+    color: var(--camba-white);
+  }
+
+  .site-header:not(.is-measuring) .site-nav-cta {
+    inline-size: auto;
+    margin-block-start: 0;
+    margin-inline-start: 0.75rem;
+    padding-inline: 1.35rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Fondo oscuro de Inicio con halos difuminados en los 4 bordes
+ * Centro profundamente negro para destacar «Somos» + logo + subtítulo.
+ * -------------------------------------------------------------------------- */
+.camba-hero-dark {
+  background-color: var(--camba-black);
+}
+
+.camba-glow {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: auto;
+}
+
+.camba-glow-yellow {
+  inset-block-start: -16%;
+  inset-inline-start: -14%;
+  inline-size: clamp(22rem, 48vw, 46rem);
+  block-size: clamp(22rem, 46vw, 44rem);
+  background: radial-gradient(
+    circle,
+    rgba(253, 215, 64, 0.68) 0%,
+    rgba(245, 135, 75, 0.34) 38%,
+    rgba(253, 215, 64, 0) 72%
+  );
+  filter: blur(95px);
+}
+
+.camba-glow-fuchsia {
+  inset-block-end: -20%;
+  inset-inline-start: -10%;
+  inline-size: clamp(24rem, 52vw, 50rem);
+  block-size: clamp(22rem, 48vw, 46rem);
+  background: radial-gradient(
+    circle,
+    rgba(234, 46, 90, 0.86) 0%,
+    rgba(234, 46, 90, 0.38) 42%,
+    rgba(234, 46, 90, 0) 72%
+  );
+  filter: blur(102px);
+}
+
+.camba-glow-violet {
+  inset-block-start: -18%;
+  inset-inline-end: -12%;
+  inline-size: clamp(24rem, 54vw, 52rem);
+  block-size: clamp(24rem, 52vw, 50rem);
+  background: radial-gradient(
+    circle,
+    rgba(129, 35, 226, 0.88) 0%,
+    rgba(129, 35, 226, 0.4) 42%,
+    rgba(129, 35, 226, 0) 72%
+  );
+  filter: blur(106px);
+}
+
+.camba-glow-turquoise {
+  inset-block-end: -22%;
+  inset-inline-end: -8%;
+  inline-size: clamp(20rem, 46vw, 44rem);
+  block-size: clamp(20rem, 44vw, 42rem);
+  background: radial-gradient(
+    circle,
+    rgba(130, 235, 231, 0.74) 0%,
+    rgba(130, 235, 231, 0.32) 38%,
+    rgba(130, 235, 231, 0) 72%
+  );
+  filter: blur(98px);
+}
+
+.camba-hero-dark-core {
   background-image: radial-gradient(
-    ellipse 58% 50% at 28% 60%,
-    rgba(104, 6, 46, 0.56) 0%,
-    rgba(104, 6, 46, 0.3) 52%,
-    rgba(104, 6, 46, 0) 84%
+    ellipse 58% 52% at 50% 52%,
+    rgba(0, 0, 0, 0.97) 0%,
+    rgba(0, 0, 0, 0.86) 36%,
+    rgba(0, 0, 0, 0.32) 64%,
+    rgba(0, 0, 0, 0) 92%
   );
 }
 
 @media (max-width: 767px) {
-  .camba-hero-scrim {
+  .camba-glow-yellow {
+    inset-block-start: -8%;
+    inset-inline-start: -24%;
+    inline-size: 20rem;
+    block-size: 20rem;
+    filter: blur(72px);
+  }
+
+  .camba-glow-fuchsia {
+    inset-block-end: -10%;
+    inset-inline-start: -22%;
+    inline-size: 22rem;
+    block-size: 22rem;
+    filter: blur(76px);
+  }
+
+  .camba-glow-violet {
+    inset-block-start: -8%;
+    inset-inline-end: -24%;
+    inline-size: 22rem;
+    block-size: 22rem;
+    filter: blur(78px);
+  }
+
+  .camba-glow-turquoise {
+    inset-block-end: -10%;
+    inset-inline-end: -22%;
+    inline-size: 20rem;
+    block-size: 20rem;
+    filter: blur(74px);
+  }
+
+  .camba-hero-dark-core {
     background-image: radial-gradient(
-      ellipse 106% 52% at 46% 54%,
-      rgba(98, 6, 44, 0.58) 0%,
-      rgba(98, 6, 44, 0.32) 56%,
-      rgba(98, 6, 44, 0) 86%
+      ellipse 84% 52% at 50% 50%,
+      rgba(0, 0, 0, 0.97) 0%,
+      rgba(0, 0, 0, 0.84) 38%,
+      rgba(0, 0, 0, 0.24) 68%,
+      rgba(0, 0, 0, 0) 92%
     );
   }
 }
@@ -179,63 +504,22 @@
     color: CanvasText;
   }
 
-  .camba-hero-mesh {
+  .camba-hero-dark {
     background: Canvas;
   }
 
-  .camba-hero-scrim {
+  .camba-glow,
+  .camba-hero-dark-core {
     display: none;
   }
-}
 
-/* Botón principal pop-editorial de alto contraste */
-.camba-cta-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  min-block-size: 3.125rem;
-  padding: 0.85rem 1.75rem;
-  border: 2px solid var(--camba-black);
-  background-color: var(--camba-black);
-  color: var(--camba-white);
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
-  box-shadow: 6px 6px 0 0 var(--camba-yellow);
-  cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease;
-}
-
-.camba-cta-btn:focus-visible {
-  outline: 3px solid var(--camba-white);
-  outline-offset: 6px;
-}
-
-.camba-cta-btn:hover {
-  background-color: var(--camba-yellow);
-  color: var(--camba-black);
-  box-shadow: 8px 8px 0 0 var(--camba-black);
-}
-
-.camba-cta-btn:active {
-  box-shadow: 2px 2px 0 0 var(--camba-black);
+  .site-menu {
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .camba-cta-btn:hover {
-    transform: translate(-2px, -2px);
-  }
-
-  .camba-cta-btn:active {
-    transform: translate(3px, 3px);
-  }
-
   @keyframes camba-rise-in {
     from {
       opacity: 0;
@@ -247,63 +531,22 @@
     }
   }
 
-  @keyframes camba-float-a {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) rotate(-12deg);
-    }
-    50% {
-      transform: translate3d(0, -8px, 0) rotate(-9deg);
-    }
-  }
-
-  @keyframes camba-float-b {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) rotate(6deg);
-    }
-    50% {
-      transform: translate3d(0, 7px, 0) rotate(9deg);
-    }
-  }
-
   .hero-enter-1 {
-    animation: camba-rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: camba-rise-in 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .hero-enter-2 {
-    animation: camba-rise-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
-  }
-
-  .hero-enter-3 {
-    animation: camba-rise-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
-  }
-
-  .hero-enter-graphic {
-    animation: camba-rise-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
-  }
-
-  .hero-float-slow {
-    animation: camba-float-a 6.5s ease-in-out infinite;
-  }
-
-  .hero-float-reverse {
-    animation: camba-float-b 7.2s ease-in-out infinite;
+    animation: camba-rise-in 580ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
   }
 }
 
 /* Diálogo nativo de contacto */
 .camba-dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.76);
+  background-color: rgba(0, 0, 0, 0.78);
   backdrop-filter: blur(4px);
 }
 
 @media (forced-colors: active) {
-  .camba-cta-btn {
-    border: 2px solid ButtonText;
-    box-shadow: none;
-  }
-
   .camba-dialog {
     border: 2px solid CanvasText;
     box-shadow: none;

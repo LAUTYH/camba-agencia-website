@@ -1,12 +1,15 @@
+export const NAV_LINKS = [
+  { label: "Servicios", href: "#servicios" },
+  { label: "Proyectos", href: "#proyectos" },
+  { label: "Cómo trabajamos", href: "#como-trabajamos" },
+  { label: "Nosotros", href: "#nosotros" },
+] as const;
+
 export const INICIO_CONTENT = {
   eyebrowWord: "Somos",
-  descriptor:
+  subtitle:
     "Agencia de marketing integral para medianas y grandes empresas.",
-  bajada:
-    "Diseñamos estrategias a medida para que tu empresa crezca de forma sostenible.",
   ctaLabel: "Hablemos",
-  approachEyebrow: "Enfoque 360°",
-  approachDetail: "Digital + Offline",
 } as const;
 
 /**
