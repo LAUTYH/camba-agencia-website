@@ -10,14 +10,29 @@ function MenuIcon() {
     <svg
       viewBox="0 0 24 24"
       fill="none"
-      className="h-4 w-4 shrink-0"
+      className="menu-button-icon h-5 w-5 shrink-0"
       aria-hidden="true"
     >
+      <defs>
+        <linearGradient
+          id="cambaMenuIconGradient"
+          x1="0%"
+          y1="0%"
+          x2="100%"
+          y2="0%"
+        >
+          <stop offset="0%" stopColor="#ea2e5a" />
+          <stop offset="22%" stopColor="#f5874b" />
+          <stop offset="44%" stopColor="#fdd740" />
+          <stop offset="68%" stopColor="#82ebe7" />
+          <stop offset="100%" stopColor="#a674ff" />
+        </linearGradient>
+      </defs>
       <path
-        d="M3 6H21M3 12H21M3 18H21"
-        stroke="currentColor"
+        d="M4 6.5H20M4 12H20M4 17.5H20"
+        stroke="url(#cambaMenuIconGradient)"
         strokeWidth="2.4"
-        strokeLinecap="square"
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -166,10 +181,11 @@ export function SiteHeader() {
             popoverTargetAction="toggle"
             aria-controls="site-menu"
             aria-expanded={menuOpen}
+            aria-label={copy.menuLabel}
+            title={copy.menuLabel}
             onClick={handleFallbackToggle}
           >
             <MenuIcon />
-            <span>{copy.menuLabel}</span>
           </button>
 
           <ul
@@ -199,7 +215,7 @@ export function SiteHeader() {
                   openContact();
                 }}
               >
-                {copy.ctaLabel}
+                <span className="camba-gradient-text">{copy.ctaLabel}</span>
               </button>
             </li>
           </ul>
